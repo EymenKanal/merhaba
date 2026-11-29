@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Merhaba</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: white;
+            color: black;
+            font-family: Arial, sans-serif;
+            font-size: 2rem;
+            cursor: pointer;
+            user-select: none;
+        }
+    </style>
+</head>
+<body onclick="handleClick()">merhaba</body>
+<script>
+    // State machine definitions
+    const phases = [
+        // Phase 0: black/white toggle (6 clicks total)
+        {textColor: 'black', bgColor: 'white', nextPhaseAfter: 6},
+        // Phase 1: blue/yellow toggle (6 clicks total)
+        {textColor: 'blue', bgColor: 'yellow', nextPhaseAfter: 6},
+        // Phase 2: red/purple toggle (6 clicks total)
+        {textColor: 'red', bgColor: 'purple', nextPhaseAfter: 6},
+        // Phase 3: final message, red/black toggle (16 clicks total)
+        {textColor: 'red', bgColor: 'black', finalMessage: 'artık tıklama ulan', nextPhaseAfter: 16}
+    ];
+
+    let currentPhase = 0;
+    let clickCountInPhase = 0;
+    let toggleState = false; // false = original, true = swapped
+
+    function applyColors() {
+        const phase = phases[currentPhase];
+        const body = document.body;
+        if (toggleState) {
+            body.style.color = phase.bgColor;
+            body.style.backgroundColor = phase.textColor;
+        } else {
+            body.style.color = phase.textColor;
+            body.style.backgroundColor = phase.bgColor;
+        }
+        if (phase.finalMessage) {
+            body.textContent = phase.finalMessage;
+        }
+    }
+
+    function handleClick() {
+        const phase = phases[currentPhase];
+        // Toggle colors
+        toggleState = !toggleState;
+        applyColors();
+
+        // Count only when we return to original state (i.e., after two clicks we completed a full cycle)
+        if (!toggleState) {
+            clickCountInPhase++;
+            if (clickCountInPhase >= phase.nextPhaseAfter) {
+                // Move to next phase
+                currentPhase++;
+                if (currentPhase >= phases.length) {
+                    // Redirect after final phase completed
+                    window.location.href = 'https://www.youtube.com/watch?v=Q69AC2jDAc4';
+                    return;
+                }
+                // Reset counters for new phase
+                clickCountInPhase = 0;
+                toggleState = false;
+                applyColors();
+            }
+        }
+    }
+
+    // Initial apply
+    applyColors();
+</script>
+</html>
